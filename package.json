@@ -1,0 +1,70 @@
+{
+  "name": "hermes-web-ui-app",
+  "version": "1.0.0",
+  "description": "Hermes WebUI Desktop App - Electron wrapper for hermes-web-ui",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "package": "electron-vite build && electron-builder --win",
+    "package:dir": "electron-vite build && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.hermes.webui-app",
+    "productName": "Hermes WebUI",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hermes WebUI"
+    },
+    "portable": {
+      "artifactName": "Hermes WebUI Portable.exe"
+    },
+    "asarUnpack": [
+      "resources/web-ui/**"
+    ]
+  },
+  "keywords": [
+    "hermes",
+    "webui",
+    "desktop",
+    "electron"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^26.0.0",
+    "electron-vite": "^4.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.0.0"
+  }
+}

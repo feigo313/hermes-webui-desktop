@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Hermes WebUI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      /* no drag needed with framed window */
+      user-select: none;
+    }
+    .container { text-align: center; padding: 40px; }
+    .logo {
+      width: 72px; height: 72px; margin: 0 auto 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 700; color: #fff;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.85; }
+    }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+    .version { font-size: 12px; color: #666; margin-bottom: 28px; }
+    .status-group { text-align: left; max-width: 300px; margin: 0 auto; }
+    .status-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; font-size: 13px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #444; flex-shrink: 0; transition: background 0.3s;
+    }
+    .dot.active { background: #4ade80; }
+    .dot.checking { background: #facc15; animation: blink 1s infinite; }
+    .dot.error { background: #f87171; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .status-text { color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spinner { width: 100%; height: 2px; background: #2a2a3e; border-radius: 2px; margin-top: 28px; overflow: hidden; }
+    .spinner-bar {
+      width: 30%; height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 2px; animation: slide 1.5s ease-in-out infinite;
+    }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+    .close-btn {
+      position: fixed; top: 10px; right: 10px;
+      width: 28px; height: 28px; border: none; background: transparent;
+      color: #666; font-size: 16px; cursor: pointer;
+      -webkit-app-region: no-drag; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.08); color: #aaa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">H</div>
+    <h1>Hermes WebUI</h1>
+    <div class="version" id="app-version">启动中...</div>
+
+    <div class="status-group">
+      <div class="status-row">
+        <span class="dot checking" id="dot-gw"></span>
+        <span class="status-text" id="gw-status">正在检查网关...</span>
+      </div>
+      <div class="status-row">
+        <span class="dot checking" id="dot-update"></span>
+        <span class="status-text" id="update-status">正在检查更新...</span>
+      </div>
+      <div class="status-row">
+        <span class="dot checking" id="dot-server"></span>
+        <span class="status-text" id="server-status">正在启动服务端...</span>
+      </div>
+    </div>
+
+    <div class="spinner"><div class="spinner-bar"></div></div>
+  </div>
+
+  <button class="close-btn" onclick="window.hermesApp?.closeWindow()">x</button>
+
+  <script>
+    const $ = id => document.getElementById(id)
+
+    function setStatus(dotId, textId, msg, isFinal) {
+      const dot = $(dotId)
+      const txt = $(textId)
+      txt.textContent = msg
+      dot.className = 'dot'
+      if (msg.includes('错误') || msg.includes('失败') || msg.includes('error') || msg.includes('failed')) {
+        dot.classList.add('error')
+      } else if (isFinal || msg.includes('已启动') || msg.includes('运行中') || msg.includes('最新版本') || msg.includes('已更新') || msg.includes('正在加载') || msg.includes('started') || msg.includes('Running') || msg.includes('latest') || msg.includes('Updated') || msg.includes('Loading')) {
+        dot.classList.add('active')
+      } else {
+        dot.classList.add('checking')
+      }
+    }
+
+    window.hermesApp?.onGatewayStatus(msg => {
+      setStatus('dot-gw', 'gw-status', msg, msg.includes('运行中') || msg.includes('already') || msg.includes('Running'))
+    })
+
+    window.hermesApp?.onUpdateStatus(msg => {
+      setStatus('dot-update', 'update-status', msg, msg.includes('最新版本') || msg.includes('已更新') || msg.includes('latest') || msg.includes('Updated'))
+      const el = $('app-version')
+      if (msg.includes('v')) el.textContent = 'hermes-web-ui ' + msg
+    })
+
+    window.hermesApp?.onServerStatus(msg => {
+      setStatus('dot-server', 'server-status', msg, msg.includes('已启动') || msg.includes('正在加载') || msg.includes('started') || msg.includes('Loading'))
+    })
+  </script>
+</body>
+</html>
