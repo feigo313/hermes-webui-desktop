@@ -1,6 +1,9 @@
 # Hermes WebUI Desktop
 
-Hermes WebUI 的 Electron 桌面客户端，为 [hermes-web-ui](https://www.npmjs.com/package/hermes-web-ui) 提供原生桌面体验。
+Hermes WebUI 的 Electron 桌面客户端，为 [hermes-web-ui](https://github.com/EKKOLearnAI/hermes-web-ui) 提供原生桌面体验。
+
+> 原项目地址：https://github.com/EKKOLearnAI/hermes-web-ui
+> 官网：https://ekkolearnai.com
 
 ## 功能特性
 
@@ -24,7 +27,7 @@ Hermes WebUI 的 Electron 桌面客户端，为 [hermes-web-ui](https://www.npmj
 
 ## 开发
 
-```bash
+`ash
 # 安装依赖
 npm install
 
@@ -36,7 +39,7 @@ npm run build
 
 # 打包 Windows 安装包
 npm run package
-```
+`
 
 ## 技术栈
 
@@ -47,7 +50,7 @@ npm run package
 
 ## 项目结构
 
-```
+`
 src/
   main/
     index.ts           # 主进程入口，窗口管理、托盘菜单
@@ -61,7 +64,7 @@ src/
 resources/
   web-ui/              # 内置 hermes-web-ui 服务端
   icon.ico             # 应用图标
-```
+`
 
 ## 许可证
 
